@@ -1,0 +1,17 @@
+@model ReporteRentabilidad
+@{ ViewData["Title"] = "Rentabilidad"; }
+<h4><i class="fas fa-chart-line"></i> Rentabilidad por producto</h4>
+<p class="text-muted">Ingreso sin IGV menos el costo vigente al momento de vender.</p>
+<div class="card mb-3 no-imprimir"><div class="card-body">
+    <form method="get" class="form-row align-items-end">
+        <div class="form-group col-md-2"><label>Desde</label><input type="date" class="form-control" name="inicio" value="@Model.Inicio.ToString("yyyy-MM-dd")" /></div>
+        <div class="form-group col-md-2"><label>Hasta</label><input type="date" class="form-control" name="fin" value="@Model.Fin.ToString("yyyy-MM-dd")" /></div>
+        @if (ViewBag.EsAdmin) { <div class="form-group col-md-4"><label>Tienda</label><select class="form-control" name="idTienda"><option value="0">Todas</option>@foreach (var t in Model.Tiendas) { <option value="@t.IdTienda" selected="@(Model.IdTienda == t.IdTienda)">@t.Nombre</option> }</select></div> }
+        <div class="form-group col-md-3"><button class="btn btn-primary" type="submit"><i class="fas fa-search"></i> Buscar</button> <button class="btn btn-secondary" type="button" onclick="window.print()"><i class="fas fa-print"></i></button></div>
+    </form>
+</div></div>
+<div class="card"><div class="card-body"><div class="table-responsive"><table class="table table-sm table-hover">
+    <thead><tr><th>Código</th><th>Producto</th><th class="text-right">Unidades</th><th class="text-right">Ingreso neto</th><th class="text-right">Costo</th><th class="text-right">Utilidad</th><th class="text-right">Margen %</th></tr></thead>
+    <tbody>@foreach (var r in Model.Lista) { <tr><td>@r.Codigo</td><td>@r.Producto</td><td class="text-right">@r.Unidades</td><td class="text-right">@Calculos.Texto(r.IngresoNeto)</td><td class="text-right">@Calculos.Texto(r.Costo)</td><td class="text-right @(r.Utilidad < 0 ? "text-danger" : "")">@Calculos.Texto(r.Utilidad)</td><td class="text-right">@(r.MargenPorcentaje.HasValue ? r.MargenPorcentaje.Value.ToString("0.00") : "-")</td></tr> }</tbody>
+    <tfoot><tr><th colspan="3" class="text-right">Totales</th><th class="text-right">@Calculos.Texto(Model.Lista.Sum(x => x.IngresoNeto))</th><th class="text-right">@Calculos.Texto(Model.Lista.Sum(x => x.Costo))</th><th class="text-right">@Calculos.Texto(Model.Lista.Sum(x => x.Utilidad))</th><th></th></tr></tfoot>
+</table></div></div></div>

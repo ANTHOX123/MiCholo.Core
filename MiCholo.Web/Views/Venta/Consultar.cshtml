@@ -1,0 +1,28 @@
+@model ConsultaVentas
+@{ ViewData["Title"] = "Consultar ventas"; }
+<h4><i class="far fa-clipboard"></i> Consultar ventas</h4>
+<div class="card mb-3"><div class="card-body">
+    <form method="get" class="form-row align-items-end">
+        <div class="form-group col-md-2"><label>Desde</label><input type="date" class="form-control" name="inicio" value="@Model.Inicio.ToString("yyyy-MM-dd")" /></div>
+        <div class="form-group col-md-2"><label>Hasta</label><input type="date" class="form-control" name="fin" value="@Model.Fin.ToString("yyyy-MM-dd")" /></div>
+        <div class="form-group col-md-2"><label>Código</label><input class="form-control" name="codigo" value="@Model.Codigo" /></div>
+        <div class="form-group col-md-2"><label>Documento cliente</label><input class="form-control" name="documento" value="@Model.Documento" /></div>
+        <div class="form-group col-md-2"><label>Nombre cliente</label><input class="form-control" name="nombres" value="@Model.Nombres" /></div>
+        <div class="form-group col-md-2"><button class="btn btn-primary btn-block" type="submit"><i class="fas fa-search"></i> Buscar</button></div>
+    </form>
+</div></div>
+<div class="card"><div class="card-body">
+    <div class="table-responsive tabla-scroll"><table class="table table-sm table-hover">
+        <thead><tr><th>Fecha</th><th>Código</th><th>Tipo</th><th>Cliente</th><th>Tienda</th><th>Vendedor</th><th class="text-right">Subtotal</th><th class="text-right">IGV</th><th class="text-right">Total</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var v in Model.Lista)
+        {
+            <tr><td>@v.Fecha.ToString("dd/MM/yyyy HH:mm")</td><td>@v.Codigo</td><td>@v.TipoDocumento</td><td>@v.Cliente</td><td>@v.Tienda</td><td>@v.Vendedor</td>
+                <td class="text-right">@Calculos.Texto(v.Subtotal)</td><td class="text-right">@Calculos.Texto(v.Igv)</td><td class="text-right">@Calculos.Texto(v.Total)</td>
+                <td class="text-right"><a class="btn btn-sm btn-primary" asp-action="Documento" asp-route-id="@v.IdVenta" target="_blank" title="Ver comprobante"><i class="fas fa-print"></i></a></td></tr>
+        }
+        </tbody>
+        <tfoot><tr><th colspan="8" class="text-right">Total</th><th class="text-right">@Calculos.Texto(Model.Lista.Sum(x => x.Total))</th><th></th></tr></tfoot>
+    </table></div>
+    @if (Model.Lista.Count == 0) { <p class="text-muted mb-0">No hay ventas en el rango seleccionado.</p> }
+</div></div>

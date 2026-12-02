@@ -1,0 +1,18 @@
+@model ReporteVentas
+@{ ViewData["Title"] = "Reporte de ventas"; }
+<h4><i class="fas fa-shopping-basket"></i> Reporte de ventas</h4>
+<div class="card mb-3 no-imprimir"><div class="card-body">
+    <form method="get" class="form-row align-items-end">
+        <div class="form-group col-md-2"><label>Desde</label><input type="date" class="form-control" name="inicio" value="@Model.Inicio.ToString("yyyy-MM-dd")" /></div>
+        <div class="form-group col-md-2"><label>Hasta</label><input type="date" class="form-control" name="fin" value="@Model.Fin.ToString("yyyy-MM-dd")" /></div>
+        @if (ViewBag.EsAdmin) { <div class="form-group col-md-2"><label>Tienda</label><select class="form-control" name="idTienda"><option value="0">Todas</option>@foreach (var t in Model.Tiendas) { <option value="@t.IdTienda" selected="@(Model.IdTienda == t.IdTienda)">@t.Nombre</option> }</select></div> }
+        <div class="form-group col-md-2"><label>Vendedor</label><select class="form-control" name="idUsuario"><option value="0">Todos</option>@foreach (var u in Model.Vendedores) { <option value="@u.IdUsuario" selected="@(Model.IdUsuario == u.IdUsuario)">@u.Nombres @u.Apellidos</option> }</select></div>
+        <div class="form-group col-md-2"><label>Producto</label><select class="form-control" name="idProducto"><option value="0">Todos</option>@foreach (var p in Model.Productos) { <option value="@p.IdProducto" selected="@(Model.IdProducto == p.IdProducto)">@p.Nombre</option> }</select></div>
+        <div class="form-group col-md-2"><button class="btn btn-primary" type="submit"><i class="fas fa-search"></i></button> <button class="btn btn-secondary" type="button" onclick="window.print()"><i class="fas fa-print"></i></button></div>
+    </form>
+</div></div>
+<div class="card"><div class="card-body"><div class="table-responsive"><table class="table table-sm table-hover">
+    <thead><tr><th>Fecha</th><th>Documento</th><th>Tipo</th><th>Tienda</th><th>Vendedor</th><th class="text-right">Unidades</th><th class="text-right">Subtotal</th><th class="text-right">IGV</th><th class="text-right">Total</th></tr></thead>
+    <tbody>@foreach (var v in Model.Lista) { <tr><td>@v.Fecha.ToString("dd/MM/yyyy HH:mm")</td><td>@v.Codigo</td><td>@v.TipoDocumento</td><td>@v.Tienda</td><td>@v.Vendedor</td><td class="text-right">@v.Unidades</td><td class="text-right">@Calculos.Texto(v.Subtotal)</td><td class="text-right">@Calculos.Texto(v.Igv)</td><td class="text-right">@Calculos.Texto(v.Total)</td></tr> }</tbody>
+    <tfoot><tr><th colspan="5" class="text-right">Totales</th><th class="text-right">@Model.Lista.Sum(x => x.Unidades)</th><th class="text-right">@Calculos.Texto(Model.Lista.Sum(x => x.Subtotal))</th><th class="text-right">@Calculos.Texto(Model.Lista.Sum(x => x.Igv))</th><th class="text-right">@Calculos.Texto(Model.Lista.Sum(x => x.Total))</th></tr></tfoot>
+</table></div></div></div>

@@ -1,0 +1,27 @@
+@model Mantenedor<Categoria>
+@{ ViewData["Title"] = "Categorias"; }
+<h4><i class="fab fa-wpforms"></i> Categorías</h4>
+<div class="row">
+    <div class="col-lg-4 mb-3">
+        <div class="card"><div class="card-header">@(Model.Actual.IdCategoria == 0 ? "Nueva categoría" : "Editar categoría")</div>
+        <div class="card-body">
+            <form method="post" asp-action="Guardar">
+                <input type="hidden" name="IdCategoria" value="@Model.Actual.IdCategoria" />
+                <div class="form-group"><label>Descripción</label><input class="form-control" name="Descripcion" value="@Model.Actual.Descripcion" maxlength="100" required /></div>
+                @if (Model.Actual.IdCategoria > 0) { <div class="form-check mb-3"><input type="checkbox" class="form-check-input" id="activo" name="Activo" value="true" @(Model.Actual.Activo ? "checked" : "") /><input type="hidden" name="Activo" value="false" /><label class="form-check-label" for="activo">Activo</label></div> }
+                <button class="btn btn-primary" type="submit">Guardar</button>
+                <a class="btn btn-secondary" asp-action="Crear">Nuevo</a>
+            </form>
+        </div></div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card"><div class="card-body">
+            <input class="form-control mb-2" data-filtro="#tabla" placeholder="Buscar..." />
+            <table id="tabla" class="table table-sm table-hover"><thead><tr><th>Categoría</th><th>Estado</th><th></th></tr></thead>
+            <tbody>@foreach (var c in Model.Lista) { <tr><td>@c.Descripcion</td><td>@(c.Activo ? "Activo" : "Inactivo")</td><td class="text-right text-nowrap">
+                <a class="btn btn-sm btn-primary" asp-action="Crear" asp-route-id="@c.IdCategoria"><i class="fas fa-pen"></i></a>
+                @if (c.Activo) { <form method="post" asp-action="Eliminar" asp-route-id="@c.IdCategoria" class="d-inline" data-confirmar="¿Eliminar la categoría?"><button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button></form> }
+            </td></tr> }</tbody></table>
+        </div></div>
+    </div>
+</div>

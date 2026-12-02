@@ -1,0 +1,15 @@
+@model ReporteExistencias
+@{ ViewData["Title"] = "Existencias por tienda"; }
+<h4><i class="fas fa-boxes"></i> Existencias por tienda</h4>
+<div class="card mb-3 no-imprimir"><div class="card-body">
+    <form method="get" class="form-row align-items-end">
+        @if (ViewBag.EsAdmin) { <div class="form-group col-md-4"><label>Tienda</label><select class="form-control" name="idTienda"><option value="0">Todas</option>@foreach (var t in Model.Tiendas) { <option value="@t.IdTienda" selected="@(Model.IdTienda == t.IdTienda)">@t.Nombre</option> }</select></div> }
+        <div class="form-group col-md-5"><label>Producto</label><input class="form-control" name="buscar" value="@Model.Buscar" /></div>
+        <div class="form-group col-md-3"><button class="btn btn-primary" type="submit"><i class="fas fa-search"></i> Buscar</button> <button class="btn btn-secondary" type="button" onclick="window.print()"><i class="fas fa-print"></i></button></div>
+    </form>
+</div></div>
+<div class="card"><div class="card-body"><div class="table-responsive"><table class="table table-sm table-hover">
+    <thead><tr><th>Tienda</th><th>Código</th><th>Producto</th><th class="text-right">Stock</th><th class="text-right">Mín.</th><th>Estado</th><th class="text-right">P. compra</th><th class="text-right">P. venta</th><th class="text-right">Valorizado</th><th class="text-right">Vendido 30 d</th><th class="text-right">Rotación</th></tr></thead>
+    <tbody>@foreach (var e in Model.Lista) { <tr><td>@e.Tienda</td><td>@e.Codigo</td><td>@e.Producto <small class="text-muted">@e.Descripcion</small></td><td class="text-right">@e.Stock</td><td class="text-right">@e.StockMinimo</td><td class="estado-@e.Estado.Replace(" ", "")">@e.Estado</td><td class="text-right">@Calculos.Texto(e.PrecioCompra)</td><td class="text-right">@Calculos.Texto(e.PrecioVenta)</td><td class="text-right">@Calculos.Texto(e.Valorizado)</td><td class="text-right">@e.VendidoUltimos30Dias</td><td class="text-right">@(e.Rotacion.HasValue ? e.Rotacion.Value.ToString("0.00") : "-")</td></tr> }</tbody>
+    <tfoot><tr><th colspan="8" class="text-right">Total valorizado S/</th><th class="text-right">@Calculos.Texto(Model.Lista.Sum(x => x.Valorizado))</th><th colspan="2"></th></tr></tfoot>
+</table></div></div></div>

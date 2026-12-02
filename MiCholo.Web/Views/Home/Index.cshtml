@@ -1,0 +1,29 @@
+@model Tablero
+@{ ViewData["Title"] = "Inicio"; }
+<h3>Bienvenido, @Model.Nombre <small class="text-muted">(@Model.Rol)</small></h3>
+<p class="text-muted">Resumen de hoy, @DateTime.Today.ToString("dd/MM/yyyy").</p>
+
+<div class="row">
+    <div class="col-md-3 mb-3"><div class="card tarjeta-dato"><div class="card-body"><div class="text-muted">Ventas de hoy</div><div class="numero">@Model.VentasHoy</div></div></div></div>
+    <div class="col-md-3 mb-3"><div class="card tarjeta-dato"><div class="card-body"><div class="text-muted">Total vendido hoy</div><div class="numero">S/ @Calculos.Texto(Model.TotalHoy)</div></div></div></div>
+    <div class="col-md-3 mb-3"><div class="card tarjeta-dato"><div class="card-body"><div class="text-muted">Productos en tienda</div><div class="numero">@Model.Productos</div></div></div></div>
+    <div class="col-md-3 mb-3"><div class="card tarjeta-dato"><div class="card-body"><div class="text-muted">Alertas de stock</div><div class="numero @(Model.Alertas > 0 ? "text-danger" : "")">@Model.Alertas</div></div></div></div>
+</div>
+
+@if (Model.StockBajo.Count > 0)
+{
+    <div class="card">
+        <div class="card-header"><i class="fas fa-exclamation-triangle text-danger"></i> Productos en o bajo el stock mínimo</div>
+        <div class="table-responsive">
+            <table class="table table-sm mb-0">
+                <thead><tr><th>Tienda</th><th>Código</th><th>Producto</th><th class="text-right">Stock</th><th class="text-right">Mínimo</th><th>Estado</th></tr></thead>
+                <tbody>
+                    @foreach (var s in Model.StockBajo)
+                    {
+                        <tr><td>@s.Tienda</td><td>@s.Codigo</td><td>@s.Producto</td><td class="text-right">@s.Stock</td><td class="text-right">@s.StockMinimo</td><td class="estado-@s.Estado.Replace(" ", "")">@s.Estado</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

@@ -1,0 +1,41 @@
+/* Estilos de la pantalla de ingreso.
+   Para cambiar los colores modifique solo estas dos variables (formato #RRGGBB). */
+:root {
+    --login-color: #c1121f;        /* color principal: titulo y boton (rojo del logo) */
+    --login-color-oscuro: #8f0d17; /* color oscuro: boton al pasar el mouse */
+    --login-fondo-1: #1f1f1f;      /* fondo: degradado de negro a gris oscuro */
+    --login-fondo-2: #050505;
+}
+
+.login-fondo {
+    background: radial-gradient(circle at 50% 30%, var(--login-fondo-1) 0%, var(--login-fondo-2) 75%);
+    min-height: 100vh;
+}
+
+.login-logo {
+    max-height: 190px;
+    max-width: 100%;
+    width: auto;
+}
+
+.login-titulo {
+    color: var(--login-color);
+    font-weight: 600;
+}
+
+.btn-login {
+    background-color: var(--login-color);
+    border-color: var(--login-color);
+    color: #fff;
+}
+
+.btn-login:hover, .btn-login:focus {
+    background-color: var(--login-color-oscuro);
+    border-color: var(--login-color-oscuro);
+    color: #fff;
+}
+
+.login-fondo .form-control:focus {
+    border-color: var(--login-color);
+    box-shadow: 0 0 0 .2rem rgba(193, 18, 31, .25);
+}

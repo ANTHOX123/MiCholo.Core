@@ -1,0 +1,34 @@
+@model Mantenedor<Cliente>
+@{ ViewData["Title"] = "Clientes"; }
+<h4><i class="fas fa-user-shield"></i> Clientes</h4>
+<div class="row">
+    <div class="col-lg-4 mb-3">
+        <div class="card"><div class="card-header">@(Model.Actual.IdCliente == 0 ? "Nuevo cliente" : "Editar cliente")</div>
+        <div class="card-body">
+            <form method="post" asp-action="Guardar">
+                <input type="hidden" name="IdCliente" value="@Model.Actual.IdCliente" />
+                <div class="form-group"><label>Tipo de documento</label>
+                    <select class="form-control" name="TipoDocumento">
+                        @foreach (var t in new[] { "DNI", "RUC", "CE" }) { <option value="@t" selected="@(Model.Actual.TipoDocumento == t)">@t</option> }
+                    </select></div>
+                <div class="form-group"><label>N° de documento</label><input class="form-control" name="NumeroDocumento" value="@Model.Actual.NumeroDocumento" maxlength="20" required /><small class="text-muted">DNI: 8 dígitos · RUC: 11 dígitos</small></div>
+                <div class="form-group"><label>Nombre o razón social</label><input class="form-control" name="Nombre" value="@Model.Actual.Nombre" maxlength="100" required /></div>
+                <div class="form-group"><label>Dirección</label><input class="form-control" name="Direccion" value="@Model.Actual.Direccion" maxlength="100" /></div>
+                <div class="form-group"><label>Teléfono</label><input class="form-control" name="Telefono" value="@Model.Actual.Telefono" maxlength="40" /></div>
+                @if (Model.Actual.IdCliente > 0) { <div class="form-check mb-3"><input type="checkbox" class="form-check-input" id="activo" name="Activo" value="true" @(Model.Actual.Activo ? "checked" : "") /><input type="hidden" name="Activo" value="false" /><label class="form-check-label" for="activo">Activo</label></div> }
+                <button class="btn btn-primary" type="submit">Guardar</button>
+                <a class="btn btn-secondary" asp-action="Crear">Nuevo</a>
+            </form>
+        </div></div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card"><div class="card-body">
+            <input class="form-control mb-2" data-filtro="#tabla" placeholder="Buscar por documento o nombre..." />
+            <div class="table-responsive tabla-scroll"><table id="tabla" class="table table-sm table-hover"><thead><tr><th>Documento</th><th>Nombre</th><th>Teléfono</th><th>Estado</th><th></th></tr></thead>
+            <tbody>@foreach (var c in Model.Lista) { <tr><td>@c.TipoDocumento @c.NumeroDocumento</td><td>@c.Nombre</td><td>@c.Telefono</td><td>@(c.Activo ? "Activo" : "Inactivo")</td><td class="text-right text-nowrap">
+                <a class="btn btn-sm btn-primary" asp-action="Crear" asp-route-id="@c.IdCliente"><i class="fas fa-pen"></i></a>
+                @if (c.Activo && c.NumeroDocumento != CatalogoService.ClienteVarios) { <form method="post" asp-action="Eliminar" asp-route-id="@c.IdCliente" class="d-inline" data-confirmar="¿Eliminar el cliente?"><button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button></form> }
+            </td></tr> }</tbody></table></div>
+        </div></div>
+    </div>
+</div>

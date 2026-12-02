@@ -1,0 +1,31 @@
+@model Mantenedor<Proveedor>
+@{ ViewData["Title"] = "Proveedores"; }
+<h4><i class="fas fa-shipping-fast"></i> Proveedores</h4>
+<div class="row">
+    <div class="col-lg-4 mb-3">
+        <div class="card"><div class="card-header">@(Model.Actual.IdProveedor == 0 ? "Nuevo proveedor" : "Editar proveedor")</div>
+        <div class="card-body">
+            <form method="post" asp-action="Guardar">
+                <input type="hidden" name="IdProveedor" value="@Model.Actual.IdProveedor" />
+                <div class="form-group"><label>RUC</label><input class="form-control" name="Ruc" value="@Model.Actual.Ruc" maxlength="11" required /></div>
+                <div class="form-group"><label>Razón social</label><input class="form-control" name="RazonSocial" value="@Model.Actual.RazonSocial" maxlength="100" required /></div>
+                <div class="form-group"><label>Teléfono</label><input class="form-control" name="Telefono" value="@Model.Actual.Telefono" maxlength="50" /></div>
+                <div class="form-group"><label>Correo</label><input class="form-control" type="email" name="Correo" value="@Model.Actual.Correo" maxlength="100" /></div>
+                <div class="form-group"><label>Dirección</label><input class="form-control" name="Direccion" value="@Model.Actual.Direccion" maxlength="100" /></div>
+                @if (Model.Actual.IdProveedor > 0) { <div class="form-check mb-3"><input type="checkbox" class="form-check-input" id="activo" name="Activo" value="true" @(Model.Actual.Activo ? "checked" : "") /><input type="hidden" name="Activo" value="false" /><label class="form-check-label" for="activo">Activo</label></div> }
+                <button class="btn btn-primary" type="submit">Guardar</button>
+                <a class="btn btn-secondary" asp-action="Crear">Nuevo</a>
+            </form>
+        </div></div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card"><div class="card-body">
+            <input class="form-control mb-2" data-filtro="#tabla" placeholder="Buscar..." />
+            <div class="table-responsive tabla-scroll"><table id="tabla" class="table table-sm table-hover"><thead><tr><th>RUC</th><th>Razón social</th><th>Teléfono</th><th>Estado</th><th></th></tr></thead>
+            <tbody>@foreach (var p in Model.Lista) { <tr><td>@p.Ruc</td><td>@p.RazonSocial</td><td>@p.Telefono</td><td>@(p.Activo ? "Activo" : "Inactivo")</td><td class="text-right text-nowrap">
+                <a class="btn btn-sm btn-primary" asp-action="Crear" asp-route-id="@p.IdProveedor"><i class="fas fa-pen"></i></a>
+                @if (p.Activo) { <form method="post" asp-action="Eliminar" asp-route-id="@p.IdProveedor" class="d-inline" data-confirmar="¿Eliminar el proveedor?"><button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button></form> }
+            </td></tr> }</tbody></table></div>
+        </div></div>
+    </div>
+</div>

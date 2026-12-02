@@ -1,0 +1,17 @@
+@model ConsultaMovimientos
+@{ ViewData["Title"] = "Kardex"; }
+<h4><i class="fas fa-exchange-alt"></i> Movimientos de inventario (kardex)</h4>
+<div class="card mb-3"><div class="card-body">
+    <form method="get" class="form-row align-items-end">
+        <div class="form-group col-md-2"><label>Desde</label><input type="date" class="form-control" name="inicio" value="@Model.Inicio.ToString("yyyy-MM-dd")" /></div>
+        <div class="form-group col-md-2"><label>Hasta</label><input type="date" class="form-control" name="fin" value="@Model.Fin.ToString("yyyy-MM-dd")" /></div>
+        @if (ViewBag.EsAdmin) { <div class="form-group col-md-3"><label>Tienda</label><select class="form-control" name="idTienda"><option value="0">Todas</option>@foreach (var t in Model.Tiendas) { <option value="@t.IdTienda" selected="@(Model.IdTienda == t.IdTienda)">@t.Nombre</option> }</select></div> }
+        <div class="form-group col-md-2"><label>Tipo</label><select class="form-control" name="tipo"><option value="">Todos</option>@foreach (var t in new[] { "ENTRADA", "SALIDA", "AJUSTE" }) { <option selected="@(Model.Tipo == t)">@t</option> }</select></div>
+        <div class="form-group col-md-2"><label>Producto</label><input class="form-control" name="buscar" value="@Model.Buscar" placeholder="Código o nombre" /></div>
+        <div class="form-group col-md-1"><button class="btn btn-primary btn-block" type="submit"><i class="fas fa-search"></i></button></div>
+    </form>
+</div></div>
+<div class="card"><div class="card-body"><div class="table-responsive tabla-scroll"><table class="table table-sm table-hover">
+    <thead><tr><th>Fecha</th><th>Tienda</th><th>Producto</th><th>Tipo</th><th class="text-right">Cantidad</th><th class="text-right">Stock result.</th><th>Motivo</th><th>Referencia</th><th>Observación</th><th>Usuario</th></tr></thead>
+    <tbody>@foreach (var m in Model.Lista) { <tr><td>@m.Fecha.ToString("dd/MM/yyyy HH:mm")</td><td>@m.Tienda</td><td>@m.Codigo - @m.Producto</td><td>@m.Tipo</td><td class="text-right @(m.Cantidad < 0 ? "text-danger" : "text-success")">@(m.Cantidad > 0 ? "+" : "")@m.Cantidad</td><td class="text-right">@m.StockResultante</td><td>@m.Motivo</td><td>@m.Referencia</td><td>@m.Observacion</td><td>@m.Usuario</td></tr> }</tbody>
+</table></div>@if (Model.Lista.Count == 0) { <p class="text-muted mb-0">No hay movimientos en el rango seleccionado.</p> }</div></div>

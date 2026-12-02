@@ -1,0 +1,54 @@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ingreso - Mi Cholo SAC</title>
+    <link rel="icon" href="~/img/logo.png" />
+    <link rel="stylesheet" href="~/lib/bootstrap/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
+</head>
+<body class="login-fondo">
+    <div class="container">
+        <div class="d-flex align-items-center min-vh-100">
+            <div class="w-100 my-5">
+                <div class="row justify-content-center">
+                    <div class="col-md-8 col-lg-5">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="text-center mb-4 mt-3">
+                                    <img src="~/img/logo.png" alt="Tiendas Mi Cholo" class="login-logo" />
+                                </div>
+                                <form method="post" asp-controller="Login" asp-action="Index" class="p-2">
+                                    <h5 class="text-center login-titulo">Tiendas Mi Cholo S.A.C.</h5>
+                                    @if (ViewBag.Error != null)
+                                    {
+                                        <div class="alert alert-danger" role="alert">@ViewBag.Error</div>
+                                    }
+                                    <div class="form-group">
+                                        <label for="correo">Correo</label>
+                                        <input class="form-control" type="email" id="correo" name="correo" required autocomplete="username" maxlength="100" autofocus />
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="clave">Contraseña</label>
+                                        <input class="form-control" type="password" id="clave" name="clave" required autocomplete="current-password" maxlength="100" />
+                                    </div>
+                                    <div class="mb-3 text-center">
+                                        <button class="btn btn-login btn-block" type="submit">Ingresar</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                        <p class="text-center text-white mt-4 mb-0">Sistema de gestión de inventarios y ventas &copy; @DateTime.Now.Year</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="~/lib/jquery/jquery-3.3.1.min.js"></script>
+    <script src="~/lib/bootstrap/bootstrap.bundle.min.js"></script>
+</body>
+</html>

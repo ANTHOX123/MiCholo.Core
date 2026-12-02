@@ -1,0 +1,36 @@
+@model AsignarPantalla
+@{ ViewData["Title"] = "Asignar producto a tienda"; var a = Model.Actual; }
+<h4><i class="fas fa-dolly"></i> Asignar producto a tienda</h4>
+<p class="text-muted">Defina precios y stock mínimo. El stock se carga al registrar una compra.</p>
+<div class="row">
+    <div class="col-lg-4 mb-3">
+        <div class="card"><div class="card-header">Asignación</div>
+        <div class="card-body">
+            <form method="post" asp-action="GuardarAsignacion">
+                <div class="form-group"><label>Tienda</label>
+                    <select class="form-control" name="IdTienda" required>
+                        @foreach (var t in Model.Tiendas) { <option value="@t.IdTienda" selected="@(a.IdTienda == t.IdTienda)">@t.Nombre</option> }
+                    </select></div>
+                <div class="form-group"><label>Producto</label>
+                    <select class="form-control" name="IdProducto" required>
+                        @foreach (var p in Model.Productos) { <option value="@p.IdProducto" selected="@(a.IdProducto == p.IdProducto)">@p.Codigo - @p.Nombre @p.Descripcion</option> }
+                    </select></div>
+                <div class="form-row">
+                    <div class="form-group col-6"><label>Precio compra (S/)</label><input class="form-control" type="number" step="0.01" min="0" name="PrecioCompra" value="@a.PrecioCompra" required /></div>
+                    <div class="form-group col-6"><label>Precio venta (S/)</label><input class="form-control" type="number" step="0.01" min="0.01" name="PrecioVenta" value="@a.PrecioVenta" required /></div>
+                </div>
+                <div class="form-group"><label>Stock mínimo</label><input class="form-control" type="number" min="0" name="StockMinimo" value="@a.StockMinimo" required /></div>
+                <button class="btn btn-primary" type="submit">Guardar</button>
+            </form>
+        </div></div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card"><div class="card-body">
+            <input class="form-control mb-2" data-filtro="#tabla" placeholder="Buscar..." />
+            <div class="table-responsive tabla-scroll"><table id="tabla" class="table table-sm table-hover"><thead><tr><th>Tienda</th><th>Producto</th><th class="text-right">Compra</th><th class="text-right">Venta</th><th class="text-right">Stock</th><th class="text-right">Mín.</th><th></th></tr></thead>
+            <tbody>@foreach (var s in Model.Asignaciones) { <tr><td>@s.Tienda</td><td>@s.Codigo - @s.Producto</td><td class="text-right">@Calculos.Texto(s.PrecioCompra)</td><td class="text-right">@Calculos.Texto(s.PrecioVenta)</td><td class="text-right">@s.Stock</td><td class="text-right">@s.StockMinimo</td><td class="text-right">
+                @if (s.Stock == 0) { <form method="post" asp-action="QuitarAsignacion" asp-route-id="@s.IdProductoTienda" class="d-inline" data-confirmar="¿Quitar el producto de la tienda?"><button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button></form> }
+            </td></tr> }</tbody></table></div>
+        </div></div>
+    </div>
+</div>

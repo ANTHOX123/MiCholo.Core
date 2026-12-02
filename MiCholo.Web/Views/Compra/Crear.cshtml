@@ -1,0 +1,83 @@
+@model CompraPantalla
+@{ ViewData["Title"] = "Registrar compra"; }
+<h4><i class="fas fa-cart-arrow-down"></i> Registrar compra (entrada de inventario)</h4>
+<div id="aviso"></div>
+<div class="card mb-3"><div class="card-body">
+    <div class="form-row">
+        <div class="form-group col-md-4"><label>Proveedor</label>
+            <select class="form-control" id="proveedor">@foreach (var p in Model.Proveedores) { <option value="@p.IdProveedor">@p.Ruc - @p.RazonSocial</option> }</select></div>
+        <div class="form-group col-md-4"><label>Tienda de destino</label>
+            <select class="form-control" id="tienda">@foreach (var t in Model.Tiendas) { <option value="@t.IdTienda">@t.Nombre</option> }</select></div>
+        <div class="form-group col-md-4"><label>Comprobante</label>
+            <select class="form-control" id="comprobante">@foreach (var t in CompraService.TiposComprobante) { <option>@t</option> }</select></div>
+    </div>
+    <div class="form-row align-items-end">
+        <div class="form-group col-md-4"><label>Producto asignado a la tienda</label><select class="form-control" id="producto"></select></div>
+        <div class="form-group col-md-2"><label>Cantidad</label><input type="number" min="1" value="1" class="form-control" id="cantidad" /></div>
+        <div class="form-group col-md-2"><label>P. compra S/</label><input type="number" min="0" step="0.01" class="form-control" id="pcompra" /></div>
+        <div class="form-group col-md-2"><label>P. venta S/</label><input type="number" min="0.01" step="0.01" class="form-control" id="pventa" /></div>
+        <div class="form-group col-md-2"><button type="button" class="btn btn-primary btn-block" id="btnAgregar"><i class="fas fa-plus"></i> Agregar</button></div>
+    </div>
+</div></div>
+<div class="card"><div class="card-body">
+    <table class="table table-sm" id="tbCompra"><thead><tr><th>Producto</th><th class="text-right">Cantidad</th><th class="text-right">P. compra</th><th class="text-right">P. venta</th><th class="text-right">Importe</th><th></th></tr></thead><tbody></tbody>
+        <tfoot><tr><th colspan="4" class="text-right">Total</th><th class="text-right" id="total">S/ 0.00</th><th></th></tr></tfoot></table>
+    <button class="btn btn-primary" id="btnRegistrar" type="button"><i class="fas fa-check"></i> Registrar compra</button>
+</div></div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var asignaciones = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Asignaciones.Select(a => new { id = a.IdProducto, tienda = a.IdTienda, nombre = a.Codigo + " - " + a.Producto + " " + a.Descripcion, compra = a.PrecioCompra, venta = a.PrecioVenta })));
+            var items = [];
+
+            function cargarProductos() {
+                var t = parseInt($('#tienda').val()), sel = $('#producto').empty();
+                asignaciones.filter(function (a) { return a.tienda === t; }).forEach(function (a) { sel.append($('<option>').val(a.id).text(a.nombre)); });
+                precioSugerido();
+            }
+            function precioSugerido() {
+                var t = parseInt($('#tienda').val()), id = parseInt($('#producto').val());
+                var a = asignaciones.find(function (x) { return x.tienda === t && x.id === id; });
+                if (a) { $('#pcompra').val(a.compra); $('#pventa').val(a.venta); }
+            }
+            function dibujar() {
+                var cuerpo = $('#tbCompra tbody').empty(), total = 0;
+                items.forEach(function (it, i) {
+                    var imp = Math.round(it.compra * it.cantidad * 100) / 100; total += imp;
+                    cuerpo.append($('<tr>').append($('<td>').text(it.nombre), $('<td class="text-right">').text(it.cantidad), $('<td class="text-right">').text(MiCholo.dinero(it.compra)),
+                        $('<td class="text-right">').text(MiCholo.dinero(it.venta)), $('<td class="text-right">').text(MiCholo.dinero(imp)),
+                        $('<td>').append($('<button type="button" class="btn btn-sm btn-danger quitar"><i class="fas fa-times"></i></button>').data('i', i))));
+                });
+                $('#total').text(MiCholo.dinero(total));
+            }
+            $('#tienda').on('change', function () { items = []; dibujar(); cargarProductos(); });
+            $('#producto').on('change', precioSugerido);
+            $('#btnAgregar').on('click', function () {
+                var id = parseInt($('#producto').val()), cant = parseInt($('#cantidad').val()), pc = parseFloat($('#pcompra').val()), pv = parseFloat($('#pventa').val());
+                if (isNaN(id)) { MiCholo.mostrarMensaje('#aviso', 'Esta tienda no tiene productos asignados. Asígnelos primero.', 'warning'); return; }
+                if (isNaN(cant) || cant < 1 || isNaN(pc) || pc < 0 || isNaN(pv) || pv <= 0) { MiCholo.mostrarMensaje('#aviso', 'Revise cantidad y precios.', 'warning'); return; }
+                if (pv < pc) { MiCholo.mostrarMensaje('#aviso', 'El precio de venta no puede ser menor al de compra.', 'warning'); return; }
+                $('#aviso').empty();
+                items.push({ id: id, nombre: $('#producto option:selected').text(), cantidad: cant, compra: pc, venta: pv });
+                dibujar();
+            });
+            $('#tbCompra').on('click', '.quitar', function () { items.splice($(this).data('i'), 1); dibujar(); });
+            $('#btnRegistrar').on('click', function () {
+                if (items.length === 0) { MiCholo.mostrarMensaje('#aviso', 'Agregue al menos un producto.', 'warning'); return; }
+                var boton = $(this).prop('disabled', true);
+                $.ajax({
+                    url: '@Url.Action("Guardar", "Compra")', type: 'POST', contentType: 'application/json; charset=utf-8', dataType: 'json',
+                    data: JSON.stringify({
+                        IdProveedor: parseInt($('#proveedor').val()), IdTienda: parseInt($('#tienda').val()), TipoComprobante: $('#comprobante').val(),
+                        Items: items.map(function (it) { return { IdProducto: it.id, Cantidad: it.cantidad, PrecioCompra: it.compra, PrecioVenta: it.venta }; })
+                    })
+                }).done(function (r) {
+                    if (r.exito) window.location.href = '@Url.Action("Documento", "Compra")/' + r.id;
+                    else { MiCholo.mostrarMensaje('#aviso', r.mensaje || 'No se pudo registrar la compra.', 'danger'); boton.prop('disabled', false); }
+                }).fail(function () { MiCholo.mostrarMensaje('#aviso', 'No se pudo registrar la compra.', 'danger'); boton.prop('disabled', false); });
+            });
+            cargarProductos();
+        })();
+    </script>
+}

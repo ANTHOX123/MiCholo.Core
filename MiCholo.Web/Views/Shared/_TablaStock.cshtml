@@ -1,0 +1,8 @@
+@model List<StockFila>
+<div class="card"><div class="card-body">
+    <div class="table-responsive tabla-scroll"><table class="table table-sm table-hover">
+        <thead><tr><th>Tienda</th><th>Código</th><th>Producto</th><th>Categoría</th><th class="text-right">Precio venta</th><th class="text-right">Stock</th><th class="text-right">Mínimo</th><th>Estado</th></tr></thead>
+        <tbody>@foreach (var s in Model) { <tr><td>@s.Tienda</td><td>@s.Codigo</td><td>@s.Producto <small class="text-muted">@s.Descripcion</small></td><td>@s.Categoria</td><td class="text-right">@Calculos.Texto(s.PrecioVenta)</td><td class="text-right">@s.Stock</td><td class="text-right">@s.StockMinimo</td><td class="estado-@s.Estado.Replace(" ", "")">@s.Estado</td></tr> }</tbody>
+    </table></div>
+    @if (Model.Count == 0) { <p class="text-muted mb-0">No hay registros.</p> }
+</div></div>

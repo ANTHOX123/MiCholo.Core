@@ -1,0 +1,36 @@
+@model UsuarioPantalla
+@{ ViewData["Title"] = "Usuarios"; var a = Model.Actual; }
+<h4><i class="fas fa-users-cog"></i> Usuarios</h4>
+<div class="row">
+    <div class="col-lg-4 mb-3">
+        <div class="card"><div class="card-header">@(a.IdUsuario == 0 ? "Nuevo usuario" : "Editar usuario")</div>
+        <div class="card-body">
+            <form method="post" asp-action="Guardar" autocomplete="off">
+                <input type="hidden" name="IdUsuario" value="@a.IdUsuario" />
+                <div class="form-group"><label>Nombres</label><input class="form-control" name="Nombres" value="@a.Nombres" maxlength="60" required /></div>
+                <div class="form-group"><label>Apellidos</label><input class="form-control" name="Apellidos" value="@a.Apellidos" maxlength="60" required /></div>
+                <div class="form-group"><label>Correo</label><input class="form-control" type="email" name="Correo" value="@a.Correo" maxlength="100" required /></div>
+                <div class="form-group"><label>Clave @(a.IdUsuario > 0 ? "(dejar vacía para no cambiarla)" : "")</label>
+                    <input class="form-control" type="password" name="Clave" autocomplete="new-password" maxlength="100" @(a.IdUsuario == 0 ? "required" : "") />
+                    <small class="text-muted">Mínimo 8 caracteres con mayúscula, minúscula y número.</small></div>
+                <div class="form-group"><label>Rol</label>
+                    <select class="form-control" name="IdRol">@foreach (var r in Model.Roles) { <option value="@r.IdRol" selected="@(a.IdRol == r.IdRol)">@r.Descripcion</option> }</select></div>
+                <div class="form-group"><label>Tienda</label>
+                    <select class="form-control" name="IdTienda">@foreach (var t in Model.Tiendas) { <option value="@t.IdTienda" selected="@(a.IdTienda == t.IdTienda)">@t.Nombre</option> }</select></div>
+                <div class="form-check mb-3"><input type="checkbox" class="form-check-input" id="activo" name="Activo" value="true" @(a.Activo ? "checked" : "") /><input type="hidden" name="Activo" value="false" /><label class="form-check-label" for="activo">Activo</label></div>
+                <button class="btn btn-primary" type="submit">Guardar</button>
+                <a class="btn btn-secondary" asp-action="Crear">Nuevo</a>
+            </form>
+        </div></div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card"><div class="card-body">
+            <input class="form-control mb-2" data-filtro="#tabla" placeholder="Buscar..." />
+            <div class="table-responsive tabla-scroll"><table id="tabla" class="table table-sm table-hover"><thead><tr><th>Usuario</th><th>Correo</th><th>Rol</th><th>Tienda</th><th>Estado</th><th></th></tr></thead>
+            <tbody>@foreach (var u in Model.Lista) { <tr><td>@u.Nombres @u.Apellidos</td><td>@u.Correo</td><td>@u.Rol</td><td>@u.Tienda</td><td>@(u.Activo ? "Activo" : "Inactivo")</td><td class="text-right text-nowrap">
+                <a class="btn btn-sm btn-primary" asp-action="Crear" asp-route-id="@u.IdUsuario"><i class="fas fa-pen"></i></a>
+                @if (u.Activo) { <form method="post" asp-action="Eliminar" asp-route-id="@u.IdUsuario" class="d-inline" data-confirmar="¿Eliminar el usuario?"><button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button></form> }
+            </td></tr> }</tbody></table></div>
+        </div></div>
+    </div>
+</div>

@@ -1,0 +1,43 @@
+@model AjustePantalla
+@{ ViewData["Title"] = "Ajustes de inventario"; var a = Model.Actual; }
+<h4><i class="fas fa-sliders-h"></i> Ajustes de inventario</h4>
+<p class="text-muted">Registre mermas, devoluciones o correcciones. Todo ajuste queda en el kardex con su motivo.</p>
+<div class="row">
+    <div class="col-lg-5">
+        <div class="card"><div class="card-body">
+            <form method="post" asp-action="Guardar">
+                <div class="form-group"><label>Tienda</label>
+                    <select class="form-control" name="IdTienda" id="tienda">@foreach (var t in Model.Tiendas) { <option value="@t.IdTienda" selected="@(a.IdTienda == t.IdTienda)">@t.Nombre</option> }</select></div>
+                <div class="form-group"><label>Producto</label>
+                    <select class="form-control" name="IdProducto" id="producto">
+                        @foreach (var s in Model.Stock) { <option value="@s.IdProducto" data-tienda="@s.IdTienda" selected="@(a.IdProducto == s.IdProducto)">@s.Codigo - @s.Producto (stock @s.Stock)</option> }
+                    </select></div>
+                <div class="form-group"><label>Tipo de ajuste</label>
+                    <select class="form-control" name="TipoAjuste" id="tipo">
+                        <option value="MERMA" selected="@(a.TipoAjuste == "MERMA")">Merma (resta stock)</option>
+                        <option value="DEVOLUCION" selected="@(a.TipoAjuste == "DEVOLUCION")">Devolución (suma stock)</option>
+                        <option value="CORRECCION" selected="@(a.TipoAjuste == "CORRECCION")">Corrección</option>
+                    </select></div>
+                <div class="form-group" id="grupoSentido" style="display:none"><label>Sentido de la corrección</label>
+                    <select class="form-control" name="Incrementa"><option value="true">Sumar al stock</option><option value="false">Restar del stock</option></select></div>
+                <div class="form-group"><label>Cantidad</label><input class="form-control" type="number" min="1" name="Cantidad" value="@a.Cantidad" required /></div>
+                <div class="form-group"><label>Motivo</label><input class="form-control" name="Detalle" value="@a.Detalle" maxlength="200" required placeholder="Ej.: producto vencido" /></div>
+                <button class="btn btn-primary" type="submit">Registrar ajuste</button>
+            </form>
+        </div></div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        $(function () {
+            function filtrar() {
+                var t = $('#tienda').val();
+                $('#producto option').each(function () { $(this).prop('hidden', String($(this).data('tienda')) !== t).prop('disabled', String($(this).data('tienda')) !== t); });
+                var visible = $('#producto option:not([hidden])').first();
+                if ($('#producto option:selected').prop('hidden')) $('#producto').val(visible.val());
+            }
+            $('#tienda').on('change', filtrar); filtrar();
+            $('#tipo').on('change', function () { $('#grupoSentido').toggle($(this).val() === 'CORRECCION'); }).trigger('change');
+        });
+    </script>
+}

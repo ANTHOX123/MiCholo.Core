@@ -1,0 +1,16 @@
+@model List<IGrouping<string, OpcionMenu>>
+@foreach (var grupo in Model)
+{
+    var cabecera = grupo.First();
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
+            <i class="@cabecera.IconoMenu"></i> @cabecera.Menu
+        </a>
+        <div class="dropdown-menu">
+            @foreach (var o in grupo)
+            {
+                <a class="dropdown-item" asp-controller="@o.Controlador" asp-action="@o.Vista"><i class="@o.Icono fa-fw"></i> @o.Nombre</a>
+            }
+        </div>
+    </li>
+}

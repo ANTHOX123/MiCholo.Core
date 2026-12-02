@@ -1,0 +1,129 @@
+@model VentaPantalla
+@{ ViewData["Title"] = "Registrar venta"; }
+<h4><i class="fas fa-cash-register"></i> Registrar venta <small class="text-muted">@Model.Tienda</small></h4>
+<div id="aviso"></div>
+<div class="row">
+    <div class="col-lg-5 mb-3">
+        <div class="card"><div class="card-header">Producto</div>
+        <div class="card-body">
+            <input class="form-control mb-2" id="buscarProducto" placeholder="Buscar por código o nombre..." autocomplete="off" />
+            <div class="table-responsive tabla-scroll" style="max-height:45vh">
+                <table class="table table-sm table-hover" id="tbProductos">
+                    <thead><tr><th>Producto</th><th class="text-right">Precio</th><th class="text-right">Stock</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var p in Model.Productos)
+                    {
+                        <tr data-id="@p.IdProducto" data-texto="@((p.Codigo + " " + p.Producto + " " + p.Descripcion).ToLower())">
+                            <td>@p.Producto <small class="text-muted">@p.Descripcion</small></td>
+                            <td class="text-right precio" data-precio="@p.PrecioVenta.ToString(System.Globalization.CultureInfo.InvariantCulture)">@Calculos.Texto(p.PrecioVenta)</td>
+                            <td class="text-right stock">@p.Stock</td>
+                            <td class="text-right"><button type="button" class="btn btn-sm btn-primary btn-agregar"><i class="fas fa-plus"></i></button></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div></div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card mb-3"><div class="card-header">Detalle de la venta</div>
+        <div class="card-body">
+            <table class="table table-sm" id="tbVenta">
+                <thead><tr><th>Producto</th><th class="text-right">Precio</th><th style="width:110px">Cantidad</th><th class="text-right">Importe</th><th></th></tr></thead>
+                <tbody></tbody>
+            </table>
+            <div class="form-row">
+                <div class="form-group col-md-6"><label>Documento</label>
+                    <select class="form-control" id="tipoDocumento">@foreach (var t in VentaService.TiposDocumento) { <option>@t</option> }</select></div>
+                <div class="form-group col-md-6"><label>Cliente</label>
+                    <select class="form-control" id="cliente">@foreach (var c in Model.Clientes) { <option value="@c.IdCliente">@c.NumeroDocumento - @c.Nombre</option> }</select></div>
+            </div>
+            <div class="row text-right">
+                <div class="col-4">Subtotal<br /><strong id="subtotal">S/ 0.00</strong></div>
+                <div class="col-4">IGV (@((Model.TasaIgv * 100).ToString("0"))%)<br /><strong id="igv">S/ 0.00</strong></div>
+                <div class="col-4">Total<br /><strong class="h4" id="total">S/ 0.00</strong></div>
+            </div>
+            <hr />
+            <div class="form-row">
+                <div class="form-group col-6"><label>Pago con S/</label><input class="form-control" type="number" step="0.01" min="0" id="pago" /></div>
+                <div class="form-group col-6"><label>Cambio S/</label><input class="form-control" id="cambio" readonly /></div>
+            </div>
+            <button class="btn btn-primary btn-block" id="btnRegistrar" type="button"><i class="fas fa-check"></i> Registrar venta</button>
+        </div></div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var tasa = @Model.TasaIgv.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            var items = []; // { id, nombre, precio, stock, cantidad }
+
+            function dibujar() {
+                var cuerpo = $('#tbVenta tbody').empty(), total = 0;
+                items.forEach(function (it, i) {
+                    var importe = Math.round(it.precio * it.cantidad * 100) / 100; total += importe;
+                    var fila = $('<tr>');
+                    fila.append($('<td>').text(it.nombre));
+                    fila.append($('<td class="text-right">').text(MiCholo.dinero(it.precio)));
+                    fila.append($('<td>').append($('<input type="number" min="1" class="form-control form-control-sm cantidad">').attr('max', it.stock).val(it.cantidad).data('i', i)));
+                    fila.append($('<td class="text-right">').text(MiCholo.dinero(importe)));
+                    fila.append($('<td>').append($('<button type="button" class="btn btn-sm btn-danger quitar"><i class="fas fa-times"></i></button>').data('i', i)));
+                    cuerpo.append(fila);
+                });
+                var subtotal = Math.round(total / (1 + tasa) * 100) / 100;
+                $('#subtotal').text(MiCholo.dinero(subtotal));
+                $('#igv').text(MiCholo.dinero(total - subtotal));
+                $('#total').text(MiCholo.dinero(total));
+                calcularCambio();
+                return total;
+            }
+            function total() { return items.reduce(function (s, it) { return s + Math.round(it.precio * it.cantidad * 100) / 100; }, 0); }
+            function calcularCambio() {
+                var pago = parseFloat($('#pago').val());
+                $('#cambio').val(isNaN(pago) ? '' : (Math.round((pago - total()) * 100) / 100).toFixed(2));
+            }
+
+            $('#buscarProducto').on('input', function () {
+                var t = $(this).val().toLowerCase();
+                $('#tbProductos tbody tr').each(function () { $(this).toggle($(this).data('texto').indexOf(t) !== -1); });
+            });
+            $('#tbProductos').on('click', '.btn-agregar', function () {
+                var fila = $(this).closest('tr'), id = parseInt(fila.data('id'));
+                var existente = items.find(function (x) { return x.id === id; });
+                var stock = parseInt(fila.find('.stock').text());
+                if (existente) { if (existente.cantidad < stock) existente.cantidad++; }
+                else items.push({ id: id, nombre: fila.find('td:first').text().trim(), precio: parseFloat(fila.find('.precio').data('precio')), stock: stock, cantidad: 1 });
+                dibujar();
+            });
+            $('#tbVenta').on('input', '.cantidad', function () {
+                var it = items[$(this).data('i')], v = parseInt($(this).val());
+                it.cantidad = isNaN(v) || v < 1 ? 1 : Math.min(v, it.stock);
+                dibujar();
+            });
+            $('#tbVenta').on('click', '.quitar', function () { items.splice($(this).data('i'), 1); dibujar(); });
+            $('#pago').on('input', calcularCambio);
+
+            $('#btnRegistrar').on('click', function () {
+                if (items.length === 0) { MiCholo.mostrarMensaje('#aviso', 'Agregue al menos un producto.', 'warning'); return; }
+                var pago = parseFloat($('#pago').val());
+                if (isNaN(pago) || pago < total()) { MiCholo.mostrarMensaje('#aviso', 'El monto de pago es menor al total.', 'warning'); return; }
+                var boton = $(this).prop('disabled', true);
+                $.ajax({
+                    url: '@Url.Action("Guardar", "Venta")', type: 'POST', contentType: 'application/json; charset=utf-8', dataType: 'json',
+                    data: JSON.stringify({
+                        IdCliente: parseInt($('#cliente').val()), TipoDocumento: $('#tipoDocumento').val(), ImporteRecibido: pago,
+                        Items: items.map(function (it) { return { IdProducto: it.id, Cantidad: it.cantidad }; })
+                    })
+                }).done(function (r) {
+                    if (r.exito) {
+                        var destino = '@Url.Action("Documento", "Venta")/' + r.id + (r.alertas ? '?alertas=' + encodeURIComponent(r.alertas) : '');
+                        window.location.href = destino; // se abre el comprobante en la misma pestaña
+                    } else { MiCholo.mostrarMensaje('#aviso', r.mensaje || 'No se pudo registrar la venta.', 'danger'); boton.prop('disabled', false); }
+                }).fail(function () {
+                    MiCholo.mostrarMensaje('#aviso', 'No se pudo registrar la venta. Revise su sesión e intente de nuevo.', 'danger'); boton.prop('disabled', false);
+                });
+            });
+        })();
+    </script>
+}

@@ -1,0 +1,38 @@
+@model MiCholo.Entidades.Venta
+@{ ViewData["Title"] = "Comprobante " + Model.Codigo; }
+<div class="no-imprimir mb-3">
+    @if (Context.Request.Query.ContainsKey("alertas"))
+    {
+        <div class="alert alert-warning"><i class="fas fa-exclamation-triangle"></i> Stock bajo: @Context.Request.Query["alertas"]. Reponga pronto.</div>
+    }
+    <button class="btn btn-secondary" onclick="window.print()"><i class="fas fa-print"></i> Imprimir</button>
+    <a class="btn btn-primary" asp-action="Crear"><i class="fas fa-plus"></i> Nueva venta</a>
+    <a class="btn btn-outline-secondary" asp-action="Consultar">Ver ventas</a>
+</div>
+<div class="card" style="max-width:820px;margin:auto"><div class="card-body" id="comprobante">
+    <table class="w-100 mb-3"><tr>
+        <td style="width:140px"><img src="~/img/logo.png" alt="" height="90" /></td>
+        <td><strong>@Model.Tienda.Nombre</strong><br />RUC: @Model.Tienda.Ruc<br />@Model.Tienda.Direccion<br />Tel.: @Model.Tienda.Telefono</td>
+        <td class="text-center" style="width:230px;border:2px solid #c1121f">
+            <div class="text-white py-1" style="background:#c1121f;-webkit-print-color-adjust:exact;print-color-adjust:exact">@Model.TipoDocumento.ToUpper()</div>
+            <div class="py-2"><strong>N° @Model.Codigo</strong><br />@Model.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</div>
+        </td></tr></table>
+    <table class="w-100 mb-3">
+        <tr><td style="width:120px"><strong>Cliente:</strong></td><td>@Model.Cliente.Nombre</td></tr>
+        <tr><td><strong>@Model.Cliente.TipoDocumento:</strong></td><td>@Model.Cliente.NumeroDocumento</td></tr>
+        <tr><td><strong>Dirección:</strong></td><td>@Model.Cliente.Direccion</td></tr>
+        <tr><td><strong>Vendedor:</strong></td><td>@Model.Usuario.Nombres @Model.Usuario.Apellidos</td></tr>
+    </table>
+    <table class="table table-sm">
+        <thead><tr><th>Cant.</th><th>Descripción</th><th class="text-right">P. unit.</th><th class="text-right">Importe</th></tr></thead>
+        <tbody>@foreach (var d in Model.Detalles) { <tr><td>@d.Cantidad</td><td>@d.Producto.Nombre @d.Producto.Descripcion</td><td class="text-right">@Calculos.Texto(d.PrecioUnidad)</td><td class="text-right">@Calculos.Texto(d.ImporteTotal)</td></tr> }</tbody>
+    </table>
+    <table class="ml-auto" style="min-width:260px">
+        <tr><td>Op. gravada S/</td><td class="text-right">@Calculos.Texto(Model.Subtotal)</td></tr>
+        <tr><td>IGV (18%) S/</td><td class="text-right">@Calculos.Texto(Model.Igv)</td></tr>
+        <tr><td><strong>Total S/</strong></td><td class="text-right"><strong>@Calculos.Texto(Model.TotalCosto)</strong></td></tr>
+        <tr><td>Pago con S/</td><td class="text-right">@Calculos.Texto(Model.ImporteRecibido)</td></tr>
+        <tr><td>Cambio S/</td><td class="text-right">@Calculos.Texto(Model.ImporteCambio)</td></tr>
+    </table>
+    @if (Model.TipoDocumento == "Comprobante interno") { <p class="small text-muted mt-3 mb-0">Comprobante interno sin valor tributario.</p> }
+</div></div>

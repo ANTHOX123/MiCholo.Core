@@ -1,0 +1,81 @@
+/* Tema Mi Cholo: negro y rojo, igual que la pantalla de ingreso.
+   Cambie solo estas variables para recolorear todo el sistema. */
+:root {
+    --mc-rojo: #c1121f;
+    --mc-rojo-oscuro: #8f0d17;
+    --mc-negro: #151515;
+    --mc-gris: #f3f3f3;
+}
+
+body { background-color: var(--mc-gris); }
+
+/* Barra superior */
+.bg-info, .navbar.bg-info {
+    background-color: var(--mc-negro) !important;
+}
+.navbar.bg-info { border-bottom: 3px solid var(--mc-rojo); }
+.navbar-dark .navbar-nav .nav-link { color: #f1f1f1; }
+.navbar-dark .navbar-nav .nav-link:hover,
+.navbar-dark .navbar-nav .nav-link:focus,
+.navbar-dark .navbar-nav .show > .nav-link { color: #ff4d5a; }
+.dropdown-menu { border-top: 3px solid var(--mc-rojo); }
+.dropdown-item:hover, .dropdown-item:focus, .dropdown-item.active { background-color: var(--mc-rojo); color: #fff; }
+.navbar-brand img { height: 48px; width: auto; }
+
+/* Textos y bordes */
+.text-info { color: var(--mc-rojo) !important; }
+.border-info { border-color: var(--mc-rojo) !important; }
+a { color: var(--mc-rojo); }
+a:hover { color: var(--mc-rojo-oscuro); }
+
+/* Botones */
+.btn-primary, .btn-info {
+    background-color: var(--mc-rojo);
+    border-color: var(--mc-rojo);
+    color: #fff;
+}
+.btn-primary:hover, .btn-primary:focus, .btn-primary:active,
+.btn-info:hover, .btn-info:focus, .btn-info:active,
+.btn-primary:not(:disabled):not(.disabled):active,
+.btn-info:not(:disabled):not(.disabled):active {
+    background-color: var(--mc-rojo-oscuro);
+    border-color: var(--mc-rojo-oscuro);
+    color: #fff;
+}
+.btn-primary:focus, .btn-info:focus { box-shadow: 0 0 0 .2rem rgba(193, 18, 31, .35); }
+.btn-outline-primary, .btn-outline-info { color: var(--mc-rojo); border-color: var(--mc-rojo); }
+.btn-outline-primary:hover, .btn-outline-info:hover { background-color: var(--mc-rojo); color: #fff; }
+.btn-danger { background-color: #2b2b2b; border-color: #2b2b2b; }
+.btn-danger:hover { background-color: #000; border-color: #000; }
+
+/* Formularios y paginacion */
+.form-control:focus, .custom-select:focus {
+    border-color: var(--mc-rojo);
+    box-shadow: 0 0 0 .2rem rgba(193, 18, 31, .2);
+}
+.page-item.active .page-link { background-color: var(--mc-rojo); border-color: var(--mc-rojo); }
+.page-link { color: var(--mc-rojo); }
+.dataTables_wrapper .dataTables_paginate .paginate_button.current,
+.dataTables_wrapper .dataTables_paginate .paginate_button.current:hover {
+    background: var(--mc-rojo) !important; border-color: var(--mc-rojo) !important; color: #fff !important;
+}
+
+/* Tarjetas */
+.card { border-radius: .5rem; border: 0; box-shadow: 0 1px 4px rgba(0, 0, 0, .12); }
+.card-header.bg-info { border-bottom: 3px solid var(--mc-rojo); }
+.badge-info { background-color: var(--mc-rojo); }
+.badge-success { background-color: #2f7d32; }
+footer { color: #555; }
+
+/* ---- Ajustes propios de la version ASP.NET Core ---- */
+.navbar-brand img { height: 48px; width: auto; }
+.tabla-scroll { max-height: 65vh; overflow-y: auto; }
+.table thead th { background: var(--mc-negro); color: #fff; border-color: var(--mc-negro); position: sticky; top: 0; }
+.tarjeta-dato { border-left: 5px solid var(--mc-rojo); }
+.tarjeta-dato .numero { font-size: 2rem; font-weight: 700; }
+.estado-NORMAL { color: #2f7d32; font-weight: 700; }
+.estado-STOCKBAJO, .estado-AGOTADO { color: var(--mc-rojo); font-weight: 700; }
+@media print {
+    nav, footer, .no-imprimir, .alert { display: none !important; }
+    body { background: #fff; }
+}

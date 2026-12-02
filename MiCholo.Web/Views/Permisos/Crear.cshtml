@@ -1,0 +1,28 @@
+@model PermisosPantalla
+@{ ViewData["Title"] = "Permisos"; }
+<h4><i class="fas fa-user-lock"></i> Asignar permisos</h4>
+<div class="card">
+    <div class="card-body">
+        <form method="get" asp-action="Crear" class="form-inline mb-3">
+            <label class="mr-2">Rol</label>
+            <select class="form-control mr-2" name="idRol" onchange="this.form.submit()">
+                @foreach (var r in Model.Roles) { <option value="@r.IdRol" selected="@(Model.IdRol == r.IdRol)">@r.Descripcion</option> }
+            </select>
+        </form>
+        <form method="post" asp-action="Guardar">
+            <input type="hidden" name="idRol" value="@Model.IdRol" />
+            @foreach (var grupo in Model.Permisos.GroupBy(p => p.SubMenu.Menu.Nombre))
+            {
+                <h6 class="mt-3"><i class="@grupo.First().SubMenu.Menu.Icono"></i> @grupo.Key</h6>
+                foreach (var p in grupo)
+                {
+                    <div class="custom-control custom-checkbox">
+                        <input type="checkbox" class="custom-control-input" id="p@(p.IdSubMenu)" name="activos" value="@p.IdSubMenu" @(p.Activo ? "checked" : "") />
+                        <label class="custom-control-label" for="p@(p.IdSubMenu)">@p.SubMenu.Nombre</label>
+                    </div>
+                }
+            }
+            <button class="btn btn-primary mt-3" type="submit">Guardar permisos</button>
+        </form>
+    </div>
+</div>
