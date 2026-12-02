@@ -10,7 +10,7 @@ namespace MiCholo.Entidades
         public int IdProveedor { get; set; }
         public int IdTienda { get; set; }
         public decimal TotalCosto { get; set; }
-        public string TipoComprobante { get; set; } = "Boleta";
+        public string TipoComprobante { get; set; } = "Boleta"; //redirige a un apartado para visualizar su boleta 
         public bool Activo { get; set; } = true;
         public DateTime FechaRegistro { get; set; } = DateTime.Now;
 
