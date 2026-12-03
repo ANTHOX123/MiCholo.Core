@@ -30,7 +30,7 @@ namespace MiCholo.Negocio
             // Menu: (menu, icono, [(opcion, controlador, vista, icono)])
             var definicion = new List<(string, string, (string, string, string, string)[])>
             {
-                ("Mantenedor", "fas fa-tools", new[] {
+                 ("Administraci\u00f3n", "fas fa-tools", new[] {  //modificación de nombre, para mayor claridad en el menu
                     ("Roles", "Rol", "Crear", "fas fa-user-tag"), ("Asignar Permisos", "Permisos", "Crear", "fas fa-user-lock"),
                     ("Usuarios", "Usuario", "Crear", "fas fa-users-cog"), ("Categorias", "Categoria", "Crear", "fab fa-wpforms"),
                     ("Productos", "Producto", "Crear", "fas fa-box-open"), ("Tiendas", "Tienda", "Crear", "fas fa-store-alt") }),
